@@ -1,0 +1,17 @@
+=== ggufgate offline on-device LLM pre-load gate demo ===
+
+[1/3] ggufgate scan examples/poisoned-q4.gguf --profile android-8gb-16k --out <new-dir> (1.19 ms)
+      Result          : FAIL (exit 1) | read=550/1152 B | blocking=3/3
+      Rule counts     : {"GG102": 1, "GG104": 1, "GG201": 1}
+      - GG102 [HIGH] (conf=high) blk.0.attn_q.weight @ tensor[blk.0.attn_q.weight]
+      - GG104 [HIGH] (conf=high) general.alignment @ metadata[general.alignment]
+      - GG201 [HIGH] (conf=high) __class__ @ tokenizer.chat_template
+      Reports written : report.html, report.json, report.md (create-only, zero-script CSP HTML)
+
+[2/3] ggufgate scan examples/clean-q4.gguf --profile android-8gb-16k (1.01 ms)
+      Result          : PASS (exit 0) | align=16384 B | read=602/17536 B | findings=0
+
+[3/3] ggufgate scan examples/clean-q4.gguf --out <existing-dir>
+      Result          : UNABLE (exit 2) | E_OUTPUT_EXISTS — create-only guard refused existing directory
+
+Total offline scan time: 2.20 ms (synthetic offline fixtures, weights never loaded into RAM, zero network calls)

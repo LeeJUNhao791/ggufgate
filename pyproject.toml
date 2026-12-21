@@ -1,0 +1,36 @@
+[build-system]
+requires = ["setuptools>=77.0.3"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "ggufgate"
+version = "0.1.0rc1"
+description = "Offline pre-load security, integer-overflow, and 16 KB mmap contract gate for on-device LLM model files (.gguf, .pte, .litertlm) — zero runtime dependencies."
+readme = "README.md"
+requires-python = ">=3.11"
+license = "MIT"
+authors = [{name = "LeeJUNhao791"}]
+dependencies = []
+classifiers = [
+  "Development Status :: 3 - Alpha",
+  "Environment :: Console",
+  "Intended Audience :: Developers",
+  "Programming Language :: Python :: 3",
+  "Programming Language :: Python :: 3.11",
+  "Programming Language :: Python :: 3.12",
+  "Programming Language :: Python :: 3.13",
+  "Topic :: Security",
+  "Topic :: Software Development :: Quality Assurance",
+  "Topic :: Utilities",
+]
+
+[project.urls]
+Homepage = "https://github.com/LeeJUNhao791/ggufgate"
+Repository = "https://github.com/LeeJUNhao791/ggufgate"
+Issues = "https://github.com/LeeJUNhao791/ggufgate/issues"
+
+[project.scripts]
+ggufgate = "ggufgate.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
