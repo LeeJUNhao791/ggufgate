@@ -20,7 +20,7 @@
   <!-- Header -->
   <text x="36" y="48" fill="#f8fafc" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="24" font-weight="700">ggufgate</text>
   <rect x="172" y="27" width="144" height="26" rx="13" fill="#1e293b" stroke="#334155"/>
-  <text x="244" y="44" text-anchor="middle" fill="#38bdf8" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="12" font-weight="600">v0.1.0-preview.1</text>
+  <text x="244" y="44" text-anchor="middle" fill="#38bdf8" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="12" font-weight="600">v0.1.0</text>
   <text x="36" y="76" fill="#94a3b8" font-family="system-ui, -apple-system, Segoe UI, sans-serif" font-size="14">Offline pre-load security, integer-overflow, and 16 KB mmap gate for on-device LLM model files</text>
 
   <!-- Left Panel: Poisoned GGUF -->

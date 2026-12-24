@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "ggufgate"
-version = "0.1.0rc1"
+version = "0.1.0"
 description = "Offline pre-load security, integer-overflow, and 16 KB mmap contract gate for on-device LLM model files (.gguf, .pte, .litertlm) — zero runtime dependencies."
 readme = "README.md"
 requires-python = ">=3.11"
@@ -12,7 +12,7 @@ license = "MIT"
 authors = [{name = "LeeJUNhao791"}]
 dependencies = []
 classifiers = [
-  "Development Status :: 3 - Alpha",
+  "Development Status :: 4 - Beta",
   "Environment :: Console",
   "Intended Audience :: Developers",
   "Programming Language :: Python :: 3",

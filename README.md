@@ -1,14 +1,14 @@
 # ggufgate
 
 [![CI](https://github.com/LeeJUNhao791/ggufgate/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/LeeJUNhao791/ggufgate/actions/workflows/ci.yml)
-[![Release](https://img.shields.io/github/v/release/LeeJUNhao791/ggufgate?include_prereleases)](https://github.com/LeeJUNhao791/ggufgate/releases)
+[![Release](https://img.shields.io/github/v/release/LeeJUNhao791/ggufgate)](https://github.com/LeeJUNhao791/ggufgate/releases/latest)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 
 **English** | [简体中文](README.zh-CN.md)
 
 **Offline pre-load security, integer-overflow, and 16 KB `mmap` contract gate for on-device LLM model files (`.gguf`, `.pte`, `.litertlm`) — zero weight loading, zero runtime dependencies.**
 
-> Install this preview in a fresh virtual environment.
+> Install `v0.1.0` in a fresh virtual environment (`pip install .` or editable install). GitHub tag `v0.1.0` matches `pyproject.toml` `0.1.0`; `ggufgate --version` prints `ggufgate 0.1.0`.
 
 *Pure Python 3.11+ standard library &middot; Zero third-party runtime dependencies &middot; Bounded `seek()`/`read()` header parsing &middot; Cross-platform (Linux, macOS, Windows)*
 
@@ -87,7 +87,7 @@ ggufgate scan path/to/model.litertlm --profile android-6gb-16k --format json --f
 | --- | --- | --- |
 | `ggufgate scan <target>` | Read-only bounded gate scan of `.gguf`, `.pte`, or `.litertlm` | `--profile <name>`, `--out <new-dir>`, `--format json\|md\|html\|all`, `--fail-on high\|medium\|low`, `--max-header-bytes N`, `--max-entries N` |
 | `ggufgate profiles` | List built-in target RAM budget & `mmap` alignment profiles | `--format text\|json` |
-| `ggufgate --version` | Print installed version (`ggufgate 0.1.0-preview.1`) and exit `0` | — |
+| `ggufgate --version` | Print installed version (`ggufgate 0.1.0`) and exit `0` | — |
 
 ### Three-State Exit Contract
 

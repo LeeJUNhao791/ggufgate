@@ -1,14 +1,14 @@
 # ggufgate
 
 [![CI](https://github.com/LeeJUNhao791/ggufgate/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/LeeJUNhao791/ggufgate/actions/workflows/ci.yml)
-[![Release](https://img.shields.io/github/v/release/LeeJUNhao791/ggufgate?include_prereleases)](https://github.com/LeeJUNhao791/ggufgate/releases)
+[![Release](https://img.shields.io/github/v/release/LeeJUNhao791/ggufgate)](https://github.com/LeeJUNhao791/ggufgate/releases/latest)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 
 [English](README.md) | **简体中文**
 
 **面向端侧大模型文件（`.gguf`、`.pte`、`.litertlm`）的离线加载前安全、整数溢出与 16 KB `mmap` 契约门禁 — 零权重载入内存，零第三方运行时依赖。**
 
-> 请在全新虚拟环境中安装此预览版。
+> 建议在全新虚拟环境中安装 `v0.1.0`（`pip install .` 或可编辑安装）。GitHub 标签 `v0.1.0` 与 `pyproject.toml` 中的 `0.1.0` 一致；`ggufgate --version` 输出 `ggufgate 0.1.0`。
 
 *纯 Python 3.11+ 标准库 &middot; 零第三方运行时依赖 &middot; 有界 `seek()`/`read()` 头部解析 &middot; 跨平台（Linux / macOS / Windows）*
 
@@ -87,7 +87,7 @@ ggufgate scan path/to/model.litertlm --profile android-6gb-16k --format json --f
 | --- | --- | --- |
 | `ggufgate scan <target>` | 对 `.gguf`、`.pte` 或 `.litertlm` 执行只读有界门禁扫描 | `--profile <name>`, `--out <new-dir>`, `--format json\|md\|html\|all`, `--fail-on high\|medium\|low`, `--max-header-bytes N`, `--max-entries N` |
 | `ggufgate profiles` | 列出内置目标设备内存预算与 `mmap` 对齐配置 | `--format text\|json` |
-| `ggufgate --version` | 输出已安装版本号（`ggufgate 0.1.0-preview.1`）并退出 `0` | — |
+| `ggufgate --version` | 输出已安装版本号（`ggufgate 0.1.0`）并退出 `0` | — |
 
 ### 三态退出码契约
 
