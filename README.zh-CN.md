@@ -8,7 +8,7 @@
 
 **面向端侧大模型文件（`.gguf`、`.pte`、`.litertlm`）的离线加载前安全、整数溢出与 16 KB `mmap` 契约门禁 — 零权重载入内存，零第三方运行时依赖。**
 
-> 建议在全新虚拟环境中安装 `v0.1.0`（`pip install .` 或可编辑安装）。GitHub 标签 `v0.1.0` 与 `pyproject.toml` 中的 `0.1.0` 一致；`ggufgate --version` 输出 `ggufgate 0.1.0`。
+> 发布至 PyPI 后可直接安装 `v0.1.0`（`pip install ggufgate` / `uvx ggufgate`），也可在全新虚拟环境中从源码安装（`pip install .`）。GitHub 标签 `v0.1.0` 与 `pyproject.toml` 中的 `0.1.0` 一致；`ggufgate --version` 输出 `ggufgate 0.1.0`。
 
 *纯 Python 3.11+ 标准库 &middot; 零第三方运行时依赖 &middot; 有界 `seek()`/`read()` 头部解析 &middot; 跨平台（Linux / macOS / Windows）*
 
@@ -34,6 +34,14 @@
 
 ## 15 秒快速上手
 
+### 从 PyPI 安装（发布后可用）
+
+```bash
+# 安装到虚拟环境，或通过 uvx 临时运行
+pip install ggufgate
+uvx ggufgate --version
+```
+
 ### 免安装直接运行
 
 ```bash
@@ -41,7 +49,7 @@ PYTHONPATH=src python -B -m ggufgate --version
 python -B examples/run_demo.py
 ```
 
-### 可选本地安装
+### 源码 / 可编辑安装
 
 ```bash
 python -m pip install --no-deps -e .

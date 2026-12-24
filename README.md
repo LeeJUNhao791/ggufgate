@@ -8,7 +8,7 @@
 
 **Offline pre-load security, integer-overflow, and 16 KB `mmap` contract gate for on-device LLM model files (`.gguf`, `.pte`, `.litertlm`) — zero weight loading, zero runtime dependencies.**
 
-> Install `v0.1.0` in a fresh virtual environment (`pip install .` or editable install). GitHub tag `v0.1.0` matches `pyproject.toml` `0.1.0`; `ggufgate --version` prints `ggufgate 0.1.0`.
+> Install `v0.1.0` via PyPI once published (`pip install ggufgate` / `uvx ggufgate`) or from source in a fresh virtual environment (`pip install .`). GitHub tag `v0.1.0` matches `pyproject.toml` `0.1.0`; `ggufgate --version` prints `ggufgate 0.1.0`.
 
 *Pure Python 3.11+ standard library &middot; Zero third-party runtime dependencies &middot; Bounded `seek()`/`read()` header parsing &middot; Cross-platform (Linux, macOS, Windows)*
 
@@ -34,6 +34,14 @@ On-device LLM engines (`llama.cpp`, ExecuTorch, LiteRT-LM) parse untrusted model
 
 ## 15-Second Quickstart
 
+### Install from PyPI (once published)
+
+```bash
+# Install into a virtual environment, or run ephemerally with uvx
+pip install ggufgate
+uvx ggufgate --version
+```
+
 ### Run without installing
 
 ```bash
@@ -41,7 +49,7 @@ PYTHONPATH=src python -B -m ggufgate --version
 python -B examples/run_demo.py
 ```
 
-### Editable install (optional)
+### Source / editable install
 
 ```bash
 python -m pip install --no-deps -e .
