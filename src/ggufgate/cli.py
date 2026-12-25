@@ -11,8 +11,15 @@ from typing import Sequence
 
 from ggufgate import __version__
 from ggufgate.errors import GgufgateError, UnableError
-from ggufgate.models import DEFAULT_PROFILE_NAME, TARGET_PROFILES
+from ggufgate.mobile_fit import analyze_mobile_fit
+from ggufgate.models import (
+    DEFAULT_MOBILE_PROFILE_NAME,
+    DEFAULT_PROFILE_NAME,
+    MOBILE_FIT_PROFILES,
+    TARGET_PROFILES,
+)
 from ggufgate.reporter import (
+    render_mobile_fit_text,
     render_report_html,
     render_report_json,
     render_report_markdown,
@@ -96,9 +103,92 @@ def _build_parser() -> argparse.ArgumentParser:
         help=f"Max ZIP container members inspected (default: {DEFAULT_MAX_ENTRIES}).",
     )
 
+    mf_p = sub.add_parser(
+        "mobile-fit",
+        help="Evaluate Android LPDDR LMK memory waterline, decode bandwidth ceiling, and NPU fallback risks.",
+    )
+    mf_p.add_argument("target", help="Path to .gguf, .pte, or .litertlm file.")
+    mf_p.add_argument(
+        "--device-profile",
+        dest="device_profile",
+        choices=("android-6gb-lpddr4x", "android-8gb-lpddr5", "android-12gb-lpddr5x", "custom"),
+        default=DEFAULT_MOBILE_PROFILE_NAME,
+        help=f"Target Android device profile (default: {DEFAULT_MOBILE_PROFILE_NAME}).",
+    )
+    mf_p.add_argument(
+        "--ctx-len",
+        dest="ctx_len",
+        type=int,
+        default=2048,
+        help="Target context window length for KV-cache and decode ceiling analysis (default: 2048).",
+    )
+    mf_p.add_argument(
+        "--kv-quant",
+        dest="kv_quant",
+        choices=("fp16", "q8_0", "q4_0"),
+        default="fp16",
+        help="KV-cache quantization format (default: fp16).",
+    )
+    mf_p.add_argument(
+        "--min-tps",
+        dest="min_tps",
+        type=float,
+        default=5.0,
+        help="Minimum acceptable theoretical LPDDR decode ceiling in tok/s (default: 5.0).",
+    )
+    mf_p.add_argument(
+        "--ram-gb",
+        dest="ram_gb",
+        type=float,
+        default=None,
+        help="Device total RAM in GB (required for `--device-profile custom`; optional override otherwise).",
+    )
+    mf_p.add_argument(
+        "--bandwidth-gbps",
+        dest="bandwidth_gbps",
+        type=float,
+        default=None,
+        help="Peak LPDDR memory bandwidth in GB/s (required for `--device-profile custom`; optional override otherwise).",
+    )
+    mf_p.add_argument(
+        "--format",
+        dest="output_format",
+        choices=("text", "json", "markdown", "md", "html"),
+        metavar="{text,json,markdown,html}",
+        default="text",
+        help="Stdout report format (default: text; --out always writes report.json, report.md, report.html).",
+    )
+    mf_p.add_argument(
+        "--out",
+        dest="out_dir",
+        default=None,
+        help="Optional brand-new output directory for create-only report.json, report.md, and report.html.",
+    )
+    mf_p.add_argument(
+        "--fail-on",
+        dest="fail_on",
+        choices=("high", "medium", "low"),
+        default="medium",
+        help="Minimum severity that triggers exit 1 (default: medium).",
+    )
+    mf_p.add_argument(
+        "--max-header-bytes",
+        dest="max_header_bytes",
+        type=int,
+        default=DEFAULT_MAX_HEADER_BYTES,
+        help=f"Bounded header/metadata read cap in bytes (default: {DEFAULT_MAX_HEADER_BYTES}).",
+    )
+    mf_p.add_argument(
+        "--max-entries",
+        dest="max_entries",
+        type=int,
+        default=DEFAULT_MAX_ENTRIES,
+        help=f"Max ZIP container members inspected (default: {DEFAULT_MAX_ENTRIES}).",
+    )
+
     prof_p = sub.add_parser(
         "profiles",
-        help="List built-in target device RAM budget and mmap alignment profiles.",
+        help="List built-in target device RAM budget, mmap alignment, and mobile-fit LPDDR profiles.",
     )
     prof_p.add_argument(
         "--format",
@@ -106,6 +196,13 @@ def _build_parser() -> argparse.ArgumentParser:
         choices=("text", "json"),
         default="text",
         help="Output format (default: text).",
+    )
+    prof_p.add_argument(
+        "--kind",
+        dest="profile_kind",
+        choices=("scan", "mobile-fit", "all"),
+        default="scan",
+        help="Which profile table to emit for JSON output (default: scan; text always displays both).",
     )
     return parser
 
@@ -168,11 +265,19 @@ def _format_summary_text(report: dict[str, object], written: dict[str, str] | No
     return redact_text("\n".join(lines) + "\n", scrub_secret_tokens=True)
 
 
-def _format_profiles(output_format: str) -> str:
+def _format_profiles(output_format: str, profile_kind: str = "scan") -> str:
     if output_format == "json":
-        payload = {name: p.to_dict() for name, p in TARGET_PROFILES.items()}
+        if profile_kind == "mobile-fit":
+            payload = {name: p.to_dict() for name, p in MOBILE_FIT_PROFILES.items()}
+        elif profile_kind == "all":
+            payload = {
+                "scan": {name: p.to_dict() for name, p in TARGET_PROFILES.items()},
+                "mobile-fit": {name: p.to_dict() for name, p in MOBILE_FIT_PROFILES.items()},
+            }
+        else:
+            payload = {name: p.to_dict() for name, p in TARGET_PROFILES.items()}
         return json.dumps(payload, indent=2) + "\n"
-    lines = ["Built-in target profiles (static foreground budgets, NOT measured RSS):", ""]
+    lines = ["Built-in `scan` target profiles (static foreground budgets, NOT measured RSS):", ""]
     for name, p in TARGET_PROFILES.items():
         marker = " (default)" if name == DEFAULT_PROFILE_NAME else ""
         lines.append(
@@ -180,6 +285,21 @@ def _format_profiles(output_format: str) -> str:
             f"overhead={p.runtime_overhead_bytes // (1024 * 1024)} MiB, "
             f"mmap_page={p.mmap_page_bytes} B, require_16k={p.require_16k_mmap}"
         )
+    lines.extend(
+        [
+            "",
+            "Built-in `mobile-fit` Android LPDDR profiles (static LMK waterlines & theoretical BW ceilings):",
+            "",
+        ]
+    )
+    for name, mp in MOBILE_FIT_PROFILES.items():
+        marker = " (default)" if name == DEFAULT_MOBILE_PROFILE_NAME else ""
+        lines.append(
+            f"  - {name}{marker}: ram={mp.total_ram_gb:.1f} GB, os_baseline={mp.os_baseline_gb:.2f} GB, "
+            f"safe_lmk={mp.safe_lmk_budget_gb:.2f} GiB, peak_bw={mp.peak_bandwidth_gbps:.1f} GB/s "
+            f"(eff={mp.effective_bandwidth_gbps:.1f} GB/s @ {int(round(mp.sustained_bw_factor * 100))}%)"
+        )
+    lines.append("  - custom: specify --ram-gb <N> --bandwidth-gbps <N>")
     return "\n".join(lines) + "\n"
 
 
@@ -191,10 +311,42 @@ def main(argv: Sequence[str] | None = None) -> int:
             sys.stdout.write(f"ggufgate {__version__}\n")
             return 0
         if args.command == "profiles":
-            sys.stdout.write(_format_profiles(args.output_format))
+            sys.stdout.write(_format_profiles(args.output_format, getattr(args, "profile_kind", "scan")))
             return 0
+        if args.command == "mobile-fit":
+            if args.out_dir is not None:
+                _preflight_out_dir(args.out_dir)
+
+            report = analyze_mobile_fit(
+                args.target,
+                device_profile=args.device_profile,
+                ctx_len=args.ctx_len,
+                kv_quant=args.kv_quant,
+                min_tps=args.min_tps,
+                ram_gb=args.ram_gb,
+                bandwidth_gbps=args.bandwidth_gbps,
+                fail_on=args.fail_on,
+                max_header_bytes=args.max_header_bytes,
+                max_entries=args.max_entries,
+            )
+
+            written_mf: dict[str, str] | None = None
+            if args.out_dir is not None:
+                written_mf = write_report_bundle(report, args.out_dir)
+                report["reports_written"] = written_mf
+
+            fmt = args.output_format
+            if fmt == "json":
+                sys.stdout.write(render_report_json(report))
+            elif fmt in ("markdown", "md"):
+                sys.stdout.write(render_report_markdown(report))
+            elif fmt == "html":
+                sys.stdout.write(render_report_html(report))
+            else:
+                sys.stdout.write(render_mobile_fit_text(report, written_mf))
+            return int(report["exit_code"])
         if args.command != "scan":
-            raise UnableError("E_INVALID_ARGS", "Expected subcommand `scan`, `profiles`, or `--version`.")
+            raise UnableError("E_INVALID_ARGS", "Expected subcommand `scan`, `mobile-fit`, `profiles`, or `--version`.")
 
         if args.out_dir is not None:
             _preflight_out_dir(args.out_dir)

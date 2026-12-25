@@ -77,6 +77,126 @@ TARGET_PROFILES: dict[str, TargetProfile] = {
 
 DEFAULT_PROFILE_NAME = "android-8gb-16k"
 
+GIB_BYTES = 1024 * 1024 * 1024
+GB_SI_BYTES = 1_000_000_000
+
+
+@dataclass(frozen=True)
+class MobileDeviceProfile:
+    """Android mobile RAM/LMK waterline and LPDDR bandwidth profile for `ggufgate mobile-fit`."""
+
+    name: str
+    description: str
+    total_ram_gb: float
+    os_baseline_gb: float
+    safe_lmk_budget_gb: float
+    peak_bandwidth_gbps: float
+    sustained_bw_factor: float
+    memory_tech: str
+    is_custom: bool = False
+
+    @property
+    def safe_lmk_budget_bytes(self) -> int:
+        return int(round(self.safe_lmk_budget_gb * GIB_BYTES))
+
+    @property
+    def total_ram_bytes(self) -> int:
+        return int(round(self.total_ram_gb * GIB_BYTES))
+
+    @property
+    def os_baseline_bytes(self) -> int:
+        return int(round(self.os_baseline_gb * GIB_BYTES))
+
+    @property
+    def effective_bandwidth_gbps(self) -> float:
+        return round(self.peak_bandwidth_gbps * self.sustained_bw_factor, 4)
+
+    def to_dict(self) -> dict[str, Any]:
+        data = asdict(self)
+        data["safe_lmk_budget_bytes"] = self.safe_lmk_budget_bytes
+        data["effective_bandwidth_gbps"] = self.effective_bandwidth_gbps
+        return data
+
+
+MOBILE_FIT_PROFILES: dict[str, MobileDeviceProfile] = {
+    "android-6gb-lpddr4x": MobileDeviceProfile(
+        name="android-6gb-lpddr4x",
+        description="Entry/mid Android 6 GB LPDDR4X device (~2.90 GB OS+App+WebView baseline -> 3.10 GB safe LMK budget).",
+        total_ram_gb=6.0,
+        os_baseline_gb=2.90,
+        safe_lmk_budget_gb=3.10,
+        peak_bandwidth_gbps=34.0,
+        sustained_bw_factor=0.70,
+        memory_tech="LPDDR4X",
+    ),
+    "android-8gb-lpddr5": MobileDeviceProfile(
+        name="android-8gb-lpddr5",
+        description="Mainstream Android 8 GB LPDDR5 device (~3.40 GB OS+App+WebView baseline -> 4.60 GB safe LMK budget).",
+        total_ram_gb=8.0,
+        os_baseline_gb=3.40,
+        safe_lmk_budget_gb=4.60,
+        peak_bandwidth_gbps=51.0,
+        sustained_bw_factor=0.70,
+        memory_tech="LPDDR5",
+    ),
+    "android-12gb-lpddr5x": MobileDeviceProfile(
+        name="android-12gb-lpddr5x",
+        description="Flagship Android 12 GB LPDDR5X device (~4.50 GB OS+App+WebView baseline -> 7.50 GB safe LMK budget).",
+        total_ram_gb=12.0,
+        os_baseline_gb=4.50,
+        safe_lmk_budget_gb=7.50,
+        peak_bandwidth_gbps=68.0,
+        sustained_bw_factor=0.70,
+        memory_tech="LPDDR5X",
+    ),
+}
+
+DEFAULT_MOBILE_PROFILE_NAME = "android-8gb-lpddr5"
+
+# Exact per-element KV-cache storage ratios (numerator_bytes, block_elems) matching GGML block layouts:
+# fp16 = 2.0 B/elem, q8_0 = 34/32 = 1.0625 B/elem, q4_0 = 18/32 = 0.5625 B/elem.
+KV_QUANT_RATIOS: dict[str, tuple[int, int]] = {
+    "fp16": (2, 1),
+    "q8_0": (34, 32),
+    "q4_0": (18, 32),
+}
+
+# Standard GGUF `general.file_type` enum names (llama.cpp `llama_ftype`).
+GGUF_FILE_TYPES: dict[int, str] = {
+    0: "ALL_F32",
+    1: "MOSTLY_F16",
+    2: "MOSTLY_Q4_0",
+    3: "MOSTLY_Q4_1",
+    7: "MOSTLY_Q8_0",
+    8: "MOSTLY_Q5_0",
+    9: "MOSTLY_Q5_1",
+    10: "MOSTLY_Q2_K",
+    11: "MOSTLY_Q3_K_S",
+    12: "MOSTLY_Q3_K_M",
+    13: "MOSTLY_Q3_K_L",
+    14: "MOSTLY_Q4_K_S",
+    15: "MOSTLY_Q4_K_M",
+    16: "MOSTLY_Q5_K_S",
+    17: "MOSTLY_Q5_K_M",
+    18: "MOSTLY_Q6_K",
+    19: "MOSTLY_IQ2_XXS",
+    20: "MOSTLY_IQ2_XS",
+    21: "MOSTLY_Q2_K_S",
+    22: "MOSTLY_IQ3_XS",
+    23: "MOSTLY_IQ3_XXS",
+    24: "MOSTLY_IQ1_S",
+    25: "MOSTLY_IQ4_NL",
+    26: "MOSTLY_IQ3_S",
+    27: "MOSTLY_IQ3_M",
+    28: "MOSTLY_IQ2_S",
+    29: "MOSTLY_IQ2_M",
+    30: "MOSTLY_IQ4_XS",
+    31: "MOSTLY_IQ1_M",
+    32: "MOSTLY_BF16",
+    36: "MOSTLY_TQ1_0",
+    37: "MOSTLY_TQ2_0",
+}
+
 
 @dataclass(frozen=True)
 class QuantTypeSpec:

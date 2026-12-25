@@ -1,0 +1,23 @@
+=== ggufgate mobile-fit offline Android LMK & NPU static gate demo ===
+
+[1/4] ggufgate mobile-fit examples/mobile-3b-q4_k_m.gguf --device-profile android-6gb-lpddr4x --ctx-len 8192 --out <new-dir> (8.23 ms)
+      Result          : FAIL (exit 1) | read=717/736 B | blocking=2/2
+      LMK Waterline   : 5.11 / 3.10 GiB (164.9%) [static estimate, NOT measured RSS]
+      LPDDR Ceiling   : 4.75 tok/s at ctx=8192 (weight-only=10.41 tok/s; theoretical bound, NOT benchmark)
+      Rule counts     : {"MF101": 1, "MF201": 1}
+      - MF101 [HIGH] (conf=heuristic) android-6gb-lpddr4x@ctx=8192 @ profile[android-6gb-lpddr4x]
+      - MF201 [HIGH] (conf=heuristic) 4.75<5.00_tps @ bandwidth[LPDDR4X]
+      Reports written : report.html, report.json, report.md (create-only, zero-script CSP HTML)
+
+[2/4] ggufgate mobile-fit examples/mobile-npu-fallback.litertlm --device-profile android-8gb-lpddr5 (7.20 ms)
+      Result          : FAIL (exit 1) | NPU risk=HIGH (7 triggers) | rules={"MF301": 2}
+      - MF301 [HIGH] (npu_delegate_incompatible_ops) @ litertlm[operators/metadata]
+      - MF301 [MEDIUM] (npu_delegate_fallback_advisory) @ litertlm[metadata]
+
+[3/4] ggufgate mobile-fit examples/mobile-1.5b-q4_0.gguf --device-profile android-6gb-lpddr4x --ctx-len 2048 (14.32 ms)
+      Result          : PASS (exit 0) | LMK=1.26/3.10 GiB (40.6%) | ceiling=22.49 tok/s | findings=0
+
+[4/4] ggufgate mobile-fit examples/mobile-1.5b-q4_0.gguf --out <existing-dir>
+      Result          : UNABLE (exit 2) | E_OUTPUT_EXISTS — create-only guard refused existing directory
+
+Total offline mobile-fit time: 29.75 ms (synthetic <1 KB metadata fixtures, weights never loaded into RAM, zero network calls; static bounds != live Android RSS or hardware benchmark)

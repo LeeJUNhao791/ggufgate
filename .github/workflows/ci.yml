@@ -29,3 +29,5 @@ jobs:
         run: python -B -m unittest discover -s tests -v
       - name: Run offline CLI demo
         run: python -B examples/run_demo.py
+      - name: Run offline mobile-fit CLI demo
+        run: python -B examples/run_mobile_fit_demo.py

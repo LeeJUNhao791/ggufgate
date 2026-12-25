@@ -1,0 +1,75 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="460" viewBox="0 0 960 460" role="img" aria-label="ggufgate mobile-fit Android LMK memory waterline, LPDDR bandwidth ceiling, and NPU fallback gate">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#0b1020"/>
+      <stop offset="100%" stop-color="#111933"/>
+    </linearGradient>
+    <linearGradient id="accentGreen" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#10b981"/>
+      <stop offset="100%" stop-color="#34d399"/>
+    </linearGradient>
+    <linearGradient id="accentRed" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#ef4444"/>
+      <stop offset="100%" stop-color="#f97316"/>
+    </linearGradient>
+  </defs>
+
+  <rect width="960" height="460" rx="16" fill="url(#bg)"/>
+  <rect x="1.5" y="1.5" width="957" height="457" rx="15" fill="none" stroke="#253252" stroke-width="2"/>
+
+  <!-- Header -->
+  <text x="36" y="48" fill="#f8fafc" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="24" font-weight="700">ggufgate mobile-fit</text>
+  <rect x="322" y="27" width="92" height="26" rx="13" fill="#1e293b" stroke="#334155"/>
+  <text x="368" y="44" text-anchor="middle" fill="#38bdf8" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="12" font-weight="600">v0.2.0</text>
+  <text x="36" y="76" fill="#94a3b8" font-family="system-ui, -apple-system, Segoe UI, sans-serif" font-size="14">Static Android LMK memory waterline, LPDDR decode ceiling &amp; LiteRT/NPU fallback gate (zero weights loaded)</text>
+
+  <!-- Left Panel: 3B Q4_K_M @ 8192 ctx on 6GB LPDDR4X -->
+  <rect x="36" y="100" width="420" height="252" rx="12" fill="#0f172a" stroke="#7f1d1d" stroke-width="1.5"/>
+  <rect x="52" y="116" width="296" height="24" rx="6" fill="#450a0a"/>
+  <text x="200" y="132" text-anchor="middle" fill="#fca5a5" font-family="ui-monospace, Consolas, monospace" font-size="11.5" font-weight="700">3B Q4_K_M @ 8192 CTX (6 GB LPDDR4X)</text>
+  <text x="52" y="168" fill="#f87171" font-family="ui-monospace, Consolas, monospace" font-size="22" font-weight="700">FAIL (exit 1)</text>
+  <rect x="276" y="144" width="164" height="28" rx="8" fill="#7f1d1d"/>
+  <text x="358" y="163" text-anchor="middle" fill="#fee2e2" font-family="ui-monospace, Consolas, monospace" font-size="12" font-weight="700">MF101 + MF201 (2 hits)</text>
+  <text x="52" y="190" fill="#94a3b8" font-family="ui-monospace, Consolas, monospace" font-size="12">LMK waterline: 5.11 / 3.10 GiB (164.9% OOM risk)</text>
+
+  <rect x="52" y="206" width="388" height="12" rx="6" fill="#1e293b"/>
+  <rect x="52" y="206" width="388" height="12" rx="6" fill="url(#accentRed)"/>
+
+  <text x="52" y="242" fill="#fca5a5" font-family="ui-monospace, Consolas, monospace" font-size="12">MF101: 2.13 GiB wt + 2.54 GiB KV + 0.45 GiB scratch</text>
+  <text x="52" y="266" fill="#fca5a5" font-family="ui-monospace, Consolas, monospace" font-size="12">MF201: 4.75 tok/s ceiling &lt; 5.00 tok/s min-tps</text>
+  <text x="52" y="290" fill="#fbbf24" font-family="ui-monospace, Consolas, monospace" font-size="12">MF301 (.litertlm): 7 NPU fallback triggers caught</text>
+  <text x="52" y="314" fill="#94a3b8" font-family="ui-monospace, Consolas, monospace" font-size="11.5">Static bounds only (NOT live RSS / device benchmark)</text>
+  <text x="52" y="336" fill="#38bdf8" font-family="ui-monospace, Consolas, monospace" font-size="11.5">Emits report.json, report.md, zero-script CSP HTML</text>
+
+  <!-- Center Arrow -->
+  <polygon points="468,214 494,226 468,238" fill="#38bdf8"/>
+
+  <!-- Right Panel: 1.5B Q4_0 @ 2048 ctx on 6GB LPDDR4X -->
+  <rect x="504" y="100" width="420" height="252" rx="12" fill="#0f172a" stroke="#134e4a" stroke-width="1.5"/>
+  <rect x="520" y="116" width="290" height="24" rx="6" fill="#064e3b"/>
+  <text x="665" y="132" text-anchor="middle" fill="#6ee7b7" font-family="ui-monospace, Consolas, monospace" font-size="11.5" font-weight="700">1.5B Q4_0 @ 2048 CTX (6 GB LPDDR4X)</text>
+  <text x="520" y="168" fill="#34d399" font-family="ui-monospace, Consolas, monospace" font-size="22" font-weight="700">PASS (exit 0)</text>
+  <rect x="772" y="144" width="136" height="28" rx="8" fill="#065f46"/>
+  <text x="840" y="163" text-anchor="middle" fill="#ecfdf5" font-family="ui-monospace, Consolas, monospace" font-size="12" font-weight="700">0 findings</text>
+  <text x="520" y="190" fill="#94a3b8" font-family="ui-monospace, Consolas, monospace" font-size="12">LMK waterline: 1.26 / 3.10 GiB (40.6% safe)</text>
+
+  <rect x="520" y="206" width="388" height="12" rx="6" fill="#1e293b"/>
+  <rect x="520" y="206" width="157" height="12" rx="6" fill="url(#accentGreen)"/>
+
+  <text x="520" y="242" fill="#cbd5e1" font-family="ui-monospace, Consolas, monospace" font-size="12">Weights: 0.93 GiB (Q4_0 ARM NEON/dotprod ready)</text>
+  <text x="520" y="266" fill="#cbd5e1" font-family="ui-monospace, Consolas, monospace" font-size="12">KV cache (fp16, GQA 2kv): 0.05 GiB + 0.27 GiB scr</text>
+  <text x="520" y="290" fill="#6ee7b7" font-family="ui-monospace, Consolas, monospace" font-size="12">LPDDR4X decode ceiling: 22.49 tok/s (&gt;= 5.0)</text>
+  <text x="520" y="314" fill="#6ee7b7" font-family="ui-monospace, Consolas, monospace" font-size="12">NPU delegate risk: LOW (0 fallback triggers)</text>
+  <text x="520" y="336" fill="#94a3b8" font-family="ui-monospace, Consolas, monospace" font-size="11.5">Header-only synthetic fixtures (&lt;1 KB each on disk)</text>
+
+  <!-- Footer Metrics Strip -->
+  <rect x="36" y="376" width="888" height="58" rx="10" fill="#0f172a" stroke="#1e293b"/>
+  <text x="56" y="401" fill="#38bdf8" font-family="ui-monospace, Consolas, monospace" font-size="12" font-weight="600">Pure Python 3.11+ stdlib</text>
+  <text x="242" y="401" fill="#64748b" font-family="ui-monospace, Consolas, monospace" font-size="12">|</text>
+  <text x="260" y="401" fill="#e2e8f0" font-family="ui-monospace, Consolas, monospace" font-size="12">MF1xx LMK &middot; MF2xx LPDDR &middot; MF3xx NPU</text>
+  <text x="572" y="401" fill="#64748b" font-family="ui-monospace, Consolas, monospace" font-size="12">|</text>
+  <text x="590" y="401" fill="#e2e8f0" font-family="ui-monospace, Consolas, monospace" font-size="12">.gguf / .litertlm / .pte</text>
+  <text x="772" y="401" fill="#64748b" font-family="ui-monospace, Consolas, monospace" font-size="12">|</text>
+  <text x="790" y="401" fill="#34d399" font-family="ui-monospace, Consolas, monospace" font-size="12" font-weight="600">Exit: 0 / 1 / 2</text>
+  <text x="56" y="423" fill="#64748b" font-family="ui-monospace, Consolas, monospace" font-size="11">Disclosure: Rendered from real offline CLI runs on synthetic &lt;1 KB metadata fixtures; static bounds != live device telemetry.</text>
+</svg>
